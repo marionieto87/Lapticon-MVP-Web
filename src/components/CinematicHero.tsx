@@ -217,6 +217,8 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     const frame = (id: string, x: number): Fr | null => {
       const n = SETS[id].n, r = ready[id], a = imgs[id];
       const pos = cl(x) * (n - 1), k0 = Math.floor(pos), f = pos - k0;
+      // the watch uses only the video's real frames: no in-between mix, which showed a doubled strap
+      if (id === "r" && r[Math.round(pos)]) return { a: a[Math.round(pos)], b: null, f: 0 };
       if (r[k0]) return { a: a[k0], b: f > 0.02 && k0 + 1 < n && r[k0 + 1] ? a[k0 + 1] : null, f };
       const k = Math.round(pos);
       for (let d = 1; d < n; d++) { if (k - d >= 0 && r[k - d]) return { a: a[k - d], b: null, f: 0 }; if (k + d < n && r[k + d]) return { a: a[k + d], b: null, f: 0 }; }
