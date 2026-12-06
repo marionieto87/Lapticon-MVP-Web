@@ -53,10 +53,39 @@ const OX = [0.0, 0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0001, -0.0007
 // the visible objects sit between these fractions of the frame width; the picture
 // is placed so that band stays clear of the captions on the left and the rail on the right
 const CL = 0.195, CR = 0.883;
+// the Chocoramo clip is framed wider than the others, so it is drawn smaller to match them
+const CZ = 0.86;
+// each fold clip glides as a plane, changes shape, then sits still: these tables (frame
+// position at 33 even steps of time, measured from how much each frame changes) play
+// the change itself at an even pace, so it never speeds up halfway through
+const PACE: Record<Seq, number[]> = {
+  m: [0.0, 0.0653, 0.1306, 0.1959, 0.2611, 0.3264, 0.3917, 0.4243, 0.4419, 0.4564, 0.4699, 0.4827, 0.4951, 0.5075, 0.5206, 0.5346, 0.5495, 0.5653, 0.5832, 0.608, 0.6347, 0.6548, 0.6713, 0.686, 0.7, 0.7145, 0.7307, 0.7492, 0.7735, 0.8082, 0.8694, 0.9347, 1.0],
+  d: [0.0, 0.0667, 0.1357, 0.2122, 0.2855, 0.3219, 0.3424, 0.3568, 0.3683, 0.3778, 0.3863, 0.3941, 0.4013, 0.4081, 0.4147, 0.4213, 0.428, 0.4351, 0.4428, 0.4516, 0.4622, 0.4753, 0.4911, 0.5107, 0.5383, 0.5772, 0.6233, 0.6695, 0.7181, 0.774, 0.847, 0.9235, 1.0],
+  a: [0.0, 0.0424, 0.0849, 0.1273, 0.1697, 0.2122, 0.2546, 0.2971, 0.3395, 0.3819, 0.4234, 0.4552, 0.4803, 0.5008, 0.5184, 0.5337, 0.5476, 0.5604, 0.5725, 0.5845, 0.5967, 0.6097, 0.6242, 0.6414, 0.6645, 0.7029, 0.7454, 0.7878, 0.8303, 0.8727, 0.9151, 0.9576, 1.0],
+  c: [0.0, 0.0441, 0.0882, 0.1323, 0.1764, 0.2205, 0.2646, 0.3087, 0.3528, 0.393, 0.4165, 0.4348, 0.452, 0.4685, 0.4839, 0.4985, 0.5133, 0.5303, 0.5576, 0.6013, 0.6454, 0.6768, 0.6967, 0.7122, 0.7265, 0.7433, 0.7686, 0.7988, 0.827, 0.8677, 0.9118, 0.9559, 1.0],
+  r: [0.0, 0.0442, 0.0883, 0.1325, 0.1767, 0.2209, 0.265, 0.3092, 0.3522, 0.3831, 0.4078, 0.4291, 0.4472, 0.4637, 0.4806, 0.4983, 0.516, 0.5347, 0.5557, 0.5781, 0.5978, 0.6155, 0.6337, 0.6533, 0.6745, 0.7004, 0.7355, 0.7791, 0.8233, 0.8675, 0.9117, 0.9558, 1.0]
+};
+// the same for each product clip, played forward and rewound: an even amount of change per scroll step
+const CPACE: Record<Seq, number[]> = {
+  m: [0.0, 0.0406, 0.0811, 0.1217, 0.1623, 0.2028, 0.2434, 0.284, 0.3245, 0.3639, 0.4005, 0.4393, 0.4774, 0.5169, 0.5463, 0.5698, 0.5883, 0.6032, 0.6159, 0.6273, 0.6377, 0.6472, 0.656, 0.6645, 0.6728, 0.6809, 0.6891, 0.6974, 0.7057, 0.7142, 0.7227, 0.7314, 0.7402, 0.7489, 0.7576, 0.7667, 0.7762, 0.7862, 0.7973, 0.8099, 0.8249, 0.8416, 0.8595, 0.8764, 0.8948, 0.9151, 0.9375, 0.9646, 1.0],
+  d: [0.0, 0.0402, 0.0805, 0.1207, 0.1609, 0.2012, 0.2395, 0.2688, 0.2981, 0.3215, 0.3401, 0.356, 0.3706, 0.384, 0.3967, 0.4086, 0.4202, 0.4321, 0.4458, 0.4632, 0.4841, 0.5032, 0.5188, 0.5317, 0.5432, 0.5539, 0.5642, 0.574, 0.5837, 0.5932, 0.6027, 0.6124, 0.6222, 0.6322, 0.6425, 0.6533, 0.6648, 0.6773, 0.6909, 0.706, 0.7234, 0.7447, 0.7718, 0.8035, 0.8395, 0.8793, 0.9195, 0.9598, 1.0],
+  a: [0.0, 0.0409, 0.0824, 0.1243, 0.1628, 0.1994, 0.2384, 0.2805, 0.3227, 0.3649, 0.4072, 0.4494, 0.4907, 0.5144, 0.5292, 0.5406, 0.5505, 0.5592, 0.5671, 0.5743, 0.581, 0.5874, 0.5937, 0.6, 0.6063, 0.6127, 0.6192, 0.6259, 0.6327, 0.6396, 0.6465, 0.6536, 0.6609, 0.6686, 0.6767, 0.6857, 0.6958, 0.7077, 0.7231, 0.7414, 0.758, 0.7723, 0.7865, 0.8036, 0.8325, 0.8744, 0.9163, 0.9581, 1.0],
+  c: [0.0, 0.0382, 0.0764, 0.1146, 0.1529, 0.1881, 0.2095, 0.2258, 0.2397, 0.2523, 0.2641, 0.2757, 0.2873, 0.2995, 0.313, 0.3274, 0.3424, 0.3565, 0.3691, 0.381, 0.3925, 0.4041, 0.4166, 0.4302, 0.4453, 0.4631, 0.4859, 0.5171, 0.552, 0.5871, 0.6115, 0.6303, 0.6468, 0.6619, 0.676, 0.6894, 0.7023, 0.7153, 0.7286, 0.7424, 0.7568, 0.7722, 0.7894, 0.8113, 0.8471, 0.8854, 0.9236, 0.9618, 1.0],
+  r: [0.0, 0.0371, 0.0741, 0.1112, 0.1482, 0.1853, 0.2224, 0.2585, 0.2853, 0.3058, 0.3232, 0.3392, 0.3541, 0.3682, 0.3816, 0.3943, 0.4067, 0.4189, 0.4311, 0.4436, 0.4565, 0.4699, 0.4847, 0.5012, 0.5194, 0.5369, 0.5543, 0.5721, 0.5904, 0.6086, 0.6258, 0.642, 0.6569, 0.6711, 0.6848, 0.6982, 0.7116, 0.7262, 0.7428, 0.7623, 0.7813, 0.7982, 0.8153, 0.8347, 0.8588, 0.889, 0.9259, 0.9629, 1.0]
+};
+const lut = (t: number[], x: number) => {
+  const v = Math.min(1, Math.max(0, x)) * (t.length - 1), i = Math.min(t.length - 2, Math.floor(v));
+  return t[i] + (t[i + 1] - t[i]) * (v - i);
+};
+const cpace = (s: Seq, x: number) => lut(CPACE[s], x);
+const pace = (s: Seq, x: number) => {
+  const t = PACE[s], v = Math.min(1, Math.max(0, x)) * (t.length - 1), i = Math.min(t.length - 2, Math.floor(v));
+  return t[i] + (t[i + 1] - t[i]) * (v - i);
+};
 // on phones each product gets its own fit: where its frames (fold included, at the zoom
 // they are drawn) reach across the 16:9 picture, so the widest moment of each one
 // (the open envelope, the watch strap, the open Chocoramo) stays on screen and centred
-const EXT: Record<Seq, [number, number]> = { m: [0.184, 0.778], d: [0.094, 0.903], a: [0.312, 0.741], c: [0.204, 0.777], r: [0.125, 0.906] };
+const EXT: Record<Seq, [number, number]> = { m: [0.184, 0.778], d: [0.094, 0.903], a: [0.312, 0.741], c: [0.1, 0.87], r: [0.125, 0.906] };
 
 // the story, in scroll units: the paper plane folds into each product, the product
 // plays, rewinds, folds back into the plane, and the plane spirals down to the next one
@@ -69,10 +98,10 @@ const SEGS: Seg[] = (() => {
   SEQ.forEach((_, i) => {
     // the first fold (plane into suitcase) plays on its own when the page opens
     if (i > 0) add("ori", i, 1.2);
-    add("clip", i, 1.3); add("rew", i, 0.6); add("orr", i, 1.0);
+    add("clip", i, 1.3); add("rew", i, 1.0); add("orr", i, 1.0);
     if (i < SEQ.length - 1) add("fly", i, 1.5);
   });
-  add("exit", 4, 0.55); add("end", 5, 0.5);
+  add("exit", 4, 0.55); add("end", 5, 0.9);
   return out.map((s) => ({ ...s, a: s.a / u, b: s.b / u }));
 })();
 const segAt = (x: number) => SEGS.find((s) => x < s.b) ?? SEGS[SEGS.length - 1];
@@ -134,6 +163,8 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     // the first fold plays on its own right after the drop, so all of it comes first
     for (const step of [4, 2, 1]) for (let k = 0; k < SETS.om.n; k += step) push("om", k);
     const nOm = order.length;
+    // …then the suitcase clip that plays right after it, so the first scroll never waits on a far frame
+    for (const step of [8, 4, 2, 1]) for (let k = 0; k < SETS.m.n; k += step) push("m", k);
     for (const id of ORDER) { push(id, 0); push(id, SETS[id].n - 1); }
     for (const step of [16, 8, 4, 2, 1]) for (const id of ORDER) for (let k = 0; k < SETS[id].n; k += step) push(id, k);
     if (still) order.splice(0, order.length, ["m", SETS.m.n - 1]);
@@ -174,7 +205,7 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
       // phones: the band where the objects move fills the width, so nothing leaves the screen
       if (mob) { const w = mW(), h = (w * 9) / 16; return { x: W / 2 - ((ext[0] + ext[1]) / 2) * w, y: mImgY, w, h }; }
       const L = capR + 28, room = (railX || W) - L;
-      const w = Math.min(room / (CR - CL), W * 0.66, H * 1.8), h = (w * 9) / 16;
+      const w = Math.min(room / (CR - CL), W * 0.74, H * 1.95), h = (w * 9) / 16;
       return { x: L - CL * w + (room - (CR - CL) * w) / 2, y: (H - h) / 2 + H * 0.03, w, h };
     };
     // the two frames around a position plus how far between them we are; falls
@@ -276,15 +307,7 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     let introT0 = -1, intro = still ? 1 : 0, settled = false;
     // …and then folds into the suitcase on its own; scrolling starts from the suitcase
     let foldT0 = -1, fold = still ? 1 : 0, dropEnd = -1;
-    const FOLD_MS = 3100;
-    // the fold clip glides as a plane for its first ~40 % and changes in the middle third:
-    // pass the glide quickly and give the plane-to-suitcase change (white to teal) most of the time
-    const FK = [[0, 0], [0.2, 0.42], [0.85, 0.72], [1, 1]];
-    const foldPos = (u: number) => {
-      const v = 0.5 * u + 0.5 * ss(u);
-      for (let i = 1; i < FK.length; i++) if (v <= FK[i][0]) return lerp(FK[i - 1][1], FK[i][1], (v - FK[i - 1][0]) / (FK[i][0] - FK[i - 1][0]));
-      return 1;
-    };
+    const FOLD_MS = 3800;
     // the drop starts once the page has painted and the fonts have swapped, so no layout work lands mid-flight
     const INTRO_MS = 2000;
     (document.fonts?.ready ?? Promise.resolve()).then(() => requestAnimationFrame(() => requestAnimationFrame(() => { settled = true; size(); onScroll(); })));
@@ -319,8 +342,10 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
         const e = eio(x), i = sgm.i;
         // on phones both captions sit in the same spot, so they must not overlap
         capOp[i] = 1 - ss(x / (mob ? 0.4 : 0.55)); capDy[i] = -D * e;
-        capOp[i + 1] = mob ? ss((x - 0.5) / 0.4) : ss((x - 0.3) / 0.6); capDy[i + 1] = D * (1 - e);
-      } else capOp[Math.min(sgm.i, caps.length - 1)] = 1;
+        // the closing line comes in late, together with the open suitcase, so it never sits on an empty stage
+        capOp[i + 1] = sgm.k === "exit" ? 0 : mob ? ss((x - 0.5) / 0.4) : ss((x - 0.3) / 0.6); capDy[i + 1] = D * (1 - e);
+      } else if (sgm.k === "end") { capOp[caps.length - 1] = ss(x / 0.55); capDy[caps.length - 1] = 18 * (1 - eio(Math.min(1, x / 0.55))); }
+      else capOp[Math.min(sgm.i, caps.length - 1)] = 1;
       if (mob) {
         let sw = 0, sh = 0;
         capOp.forEach((o, i) => { if (o > 0) { sw += o; sh += o * caps[i].offsetHeight; } });
@@ -339,20 +364,20 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
       flyTop = cv.getBoundingClientRect().top;
       const R = rect(), k = R.w / 1280;
       const s = SEQ[Math.min(sgm.i, 4)];
-      // Chocoramo: its clip is drawn at 74 %, so its fold shrinks to that size as it closes
-      const oz = (v: number) => (s === "c" ? lerp(1, 0.74, ss(v)) : 1);
+      // Chocoramo: its clip is drawn at CZ, so its fold shrinks to that size as it closes
+      const oz = (v: number) => (s === "c" ? lerp(1, CZ, ss(v)) : 1);
 
       if (still) layer(frame("m", 1));
       else if (sgm.k === "rest") {
-        if (intro >= 1) layer(frame("om", fold < 1 ? foldPos(fold) : 1));
+        if (intro >= 1) layer(frame("om", fold < 1 ? pace("m", 0.6 * fold + 0.4 * ss(fold)) : 1));
         else {
           dropPlane(k);
         }
       }
-      else if (sgm.k === "ori") layer(frame("o" + s, x), 1, oz(x));
-      else if (sgm.k === "clip") layer(frame(s, sg(x, 0.005, 0.98)), 1, s === "c" ? 0.74 : 1, s === "c");
-      else if (sgm.k === "rew") layer(frame(s, 1 - eio(x)), 1, s === "c" ? 0.74 : 1, s === "c");
-      else if (sgm.k === "orr") layer(frame("o" + s, 1 - x), 1, oz(1 - x));
+      else if (sgm.k === "ori") layer(frame("o" + s, pace(s, x)), 1, oz(pace(s, x)));
+      else if (sgm.k === "clip") layer(frame(s, cpace(s, sg(x, 0.005, 0.98))), 1, s === "c" ? CZ : 1, s === "c");
+      else if (sgm.k === "rew") layer(frame(s, cpace(s, 1 - (0.5 * x + 0.5 * ss(x)))), 1, s === "c" ? CZ : 1, s === "c");
+      else if (sgm.k === "orr") layer(frame("o" + s, pace(s, 1 - x)), 1, oz(pace(s, 1 - x)));
       else if (sgm.k === "fly") {
         const u = eio(x);
         let j = 0;
@@ -368,7 +393,7 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
         const [dx, dy] = herm([[0, 0, 0, 0, -6], [14, -60, -60, -4, 4], [44, -200, VH / k, -4, 60]], x * 44);
         if (shadowOk) sprite(shadow, dx * k * 0.7, 0, 1 - ss(x / 0.25));
         sprite(planeOk ? plane : null, dx * k, dy * k);
-      } else layer(frame("m", 1), ss(x / 0.6), lerp(1.08, 1, eio(x)));
+      } else layer(frame("m", 1), ss(x / 0.55), lerp(1.08, 1, eio(x)));
 
       caps.forEach((e, i) => {
         const o = still ? (i === 0 ? 1 : 0) : capOp[i];

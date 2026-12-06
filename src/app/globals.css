@@ -332,11 +332,11 @@ dl.facts dd { margin: 2px 0 0; font-weight: 600; font-variant-numeric: tabular-n
 .cine-ctas { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; margin-top: 28px; }
 .cine .btn-main { background: #006884; color: #fff; }
 .cine-link { color: #053D57; font-weight: 700; text-decoration: none; border-bottom: 2px solid #97BCC7; padding-bottom: 2px; }
-.cine-hint { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); font-size: 13px; font-weight: 600; color: #3d5f70; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cine-hint { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); font-size: 14px; font-weight: 600; color: #2a4a5a; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .cine-hint i { display: none; }
 @keyframes cine-drop { 0% { transform: scaleY(.2); transform-origin: top } 50% { transform: scaleY(1); transform-origin: top } 100% { transform: scaleY(.2); transform-origin: bottom } }
 .cine-rail { position: absolute; right: max(20px, calc((100vw - 1120px) / 2 - 120px)); top: 50%; transform: translateY(-50%); display: grid; gap: 4px; }
-.cine-rail button { all: unset; cursor: pointer; display: flex; align-items: center; gap: 10px; justify-content: flex-end; font: 600 13px/1 var(--body); color: #6b8794; padding: 6px 0; }
+.cine-rail button { all: unset; cursor: pointer; display: flex; align-items: center; gap: 10px; justify-content: flex-end; font: 600 14px/1 var(--body); color: #56717e; padding: 6px 0; }
 .cine-rail button::after { content: ""; width: 30px; height: 2px; background: #006884; border-radius: 2px; opacity: .45; transform: scaleX(.47); transform-origin: right; transition: transform .25s cubic-bezier(.2,.7,.2,1), opacity .25s; }
 .cine-rail button.on { color: #053D57; }
 .cine-rail button span { opacity: 0; transform: translateX(6px); transition: opacity .25s, transform .25s; text-shadow: 0 0 10px #F2F1EF, 0 0 3px #F2F1EF; }
@@ -345,10 +345,11 @@ dl.facts dd { margin: 2px 0 0; font-weight: 600; font-variant-numeric: tabular-n
 .cine-rail button:focus-visible { outline: 2px solid #006884; outline-offset: 4px; }
 .cine-bar { position: absolute; left: 0; right: 0; top: 0; height: 3px; background: color-mix(in srgb, #97BCC7 35%, transparent); }
 .cine-bar i { display: block; height: 100%; background: #006884; transform-origin: left; transform: scaleX(0); }
-.cine-skip { position: absolute; right: max(16px, calc((100vw - 1120px) / 2 + 16px)); top: 18px; font: 600 13px var(--body); color: #3d5f70; text-decoration: none; border-bottom: 1px solid #97BCC7; }
+.cine-skip { position: absolute; right: max(16px, calc((100vw - 1120px) / 2 + 16px)); top: 18px; font: 600 14px var(--body); color: #2a4a5a; text-decoration: none; border-bottom: 1px solid #97BCC7; }
 .cine-dock { position: absolute; left: 50%; bottom: max(24px, env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 16px); display: flex; align-items: center; gap: 18px; padding: 8px 8px 8px 8px; background: #fff; border: 1px solid #d3dde1; border-radius: 999px; opacity: 0; visibility: hidden; transition: opacity .35s, transform .35s, visibility .35s; }
 .cine-dock.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
-.cine-dock .btn-main { padding: 11px 20px; }
+.cine-dock .btn-main { padding: 11px 20px; transition: transform .2s cubic-bezier(.2,.7,.2,1), box-shadow .2s; }
+@media (hover: hover) { .cine-dock .btn-main:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0,104,132,.28); } .cine-dock-alt:hover { text-decoration: underline; text-underline-offset: 4px; } }
 .cine-dock-alt { color: #053D57; font-weight: 700; text-decoration: none; padding-right: 16px; white-space: nowrap; }
 @media (max-width: 760px) {
   .cine-cap { left: 16px; right: 16px; width: auto; top: 22px; transform: none; }
