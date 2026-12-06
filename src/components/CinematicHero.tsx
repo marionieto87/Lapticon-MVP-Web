@@ -53,6 +53,8 @@ const OX = [0.0, 0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0001, -0.0007
 // the visible objects sit between these fractions of the frame width; the picture
 // is placed so that band stays clear of the captions on the left and the rail on the right
 const CL = 0.195, CR = 0.883;
+// the Chocoramo clip is framed wider than the others, so it is drawn smaller to match them
+const CZ = 0.86;
 // each fold clip glides as a plane, changes shape, then sits still: these tables (frame
 // position at 33 even steps of time, measured from how much each frame changes) play
 // the change itself at an even pace, so it never speeds up halfway through
@@ -83,7 +85,7 @@ const pace = (s: Seq, x: number) => {
 // on phones each product gets its own fit: where its frames (fold included, at the zoom
 // they are drawn) reach across the 16:9 picture, so the widest moment of each one
 // (the open envelope, the watch strap, the open Chocoramo) stays on screen and centred
-const EXT: Record<Seq, [number, number]> = { m: [0.184, 0.778], d: [0.094, 0.903], a: [0.312, 0.741], c: [0.204, 0.777], r: [0.125, 0.906] };
+const EXT: Record<Seq, [number, number]> = { m: [0.184, 0.778], d: [0.094, 0.903], a: [0.312, 0.741], c: [0.13, 0.82], r: [0.125, 0.906] };
 
 // the story, in scroll units: the paper plane folds into each product, the product
 // plays, rewinds, folds back into the plane, and the plane spirals down to the next one
@@ -99,7 +101,7 @@ const SEGS: Seg[] = (() => {
     add("clip", i, 1.3); add("rew", i, 1.0); add("orr", i, 1.0);
     if (i < SEQ.length - 1) add("fly", i, 1.5);
   });
-  add("exit", 4, 0.55); add("end", 5, 0.5);
+  add("exit", 4, 0.55); add("end", 5, 0.9);
   return out.map((s) => ({ ...s, a: s.a / u, b: s.b / u }));
 })();
 const segAt = (x: number) => SEGS.find((s) => x < s.b) ?? SEGS[SEGS.length - 1];
@@ -161,6 +163,8 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
     // the first fold plays on its own right after the drop, so all of it comes first
     for (const step of [4, 2, 1]) for (let k = 0; k < SETS.om.n; k += step) push("om", k);
     const nOm = order.length;
+    // …then the suitcase clip that plays right after it, so the first scroll never waits on a far frame
+    for (const step of [8, 4, 2, 1]) for (let k = 0; k < SETS.m.n; k += step) push("m", k);
     for (const id of ORDER) { push(id, 0); push(id, SETS[id].n - 1); }
     for (const step of [16, 8, 4, 2, 1]) for (const id of ORDER) for (let k = 0; k < SETS[id].n; k += step) push(id, k);
     if (still) order.splice(0, order.length, ["m", SETS.m.n - 1]);
@@ -201,7 +205,7 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
       // phones: the band where the objects move fills the width, so nothing leaves the screen
       if (mob) { const w = mW(), h = (w * 9) / 16; return { x: W / 2 - ((ext[0] + ext[1]) / 2) * w, y: mImgY, w, h }; }
       const L = capR + 28, room = (railX || W) - L;
-      const w = Math.min(room / (CR - CL), W * 0.66, H * 1.8), h = (w * 9) / 16;
+      const w = Math.min(room / (CR - CL), W * 0.74, H * 1.95), h = (w * 9) / 16;
       return { x: L - CL * w + (room - (CR - CL) * w) / 2, y: (H - h) / 2 + H * 0.03, w, h };
     };
     // the two frames around a position plus how far between them we are; falls
@@ -338,8 +342,10 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
         const e = eio(x), i = sgm.i;
         // on phones both captions sit in the same spot, so they must not overlap
         capOp[i] = 1 - ss(x / (mob ? 0.4 : 0.55)); capDy[i] = -D * e;
-        capOp[i + 1] = mob ? ss((x - 0.5) / 0.4) : ss((x - 0.3) / 0.6); capDy[i + 1] = D * (1 - e);
-      } else capOp[Math.min(sgm.i, caps.length - 1)] = 1;
+        // the closing line comes in late, together with the open suitcase, so it never sits on an empty stage
+        capOp[i + 1] = sgm.k === "exit" ? 0 : mob ? ss((x - 0.5) / 0.4) : ss((x - 0.3) / 0.6); capDy[i + 1] = D * (1 - e);
+      } else if (sgm.k === "end") { capOp[caps.length - 1] = ss(x / 0.55); capDy[caps.length - 1] = 18 * (1 - eio(Math.min(1, x / 0.55))); }
+      else capOp[Math.min(sgm.i, caps.length - 1)] = 1;
       if (mob) {
         let sw = 0, sh = 0;
         capOp.forEach((o, i) => { if (o > 0) { sw += o; sh += o * caps[i].offsetHeight; } });
@@ -358,8 +364,8 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
       flyTop = cv.getBoundingClientRect().top;
       const R = rect(), k = R.w / 1280;
       const s = SEQ[Math.min(sgm.i, 4)];
-      // Chocoramo: its clip is drawn at 74 %, so its fold shrinks to that size as it closes
-      const oz = (v: number) => (s === "c" ? lerp(1, 0.74, ss(v)) : 1);
+      // Chocoramo: its clip is drawn at CZ, so its fold shrinks to that size as it closes
+      const oz = (v: number) => (s === "c" ? lerp(1, CZ, ss(v)) : 1);
 
       if (still) layer(frame("m", 1));
       else if (sgm.k === "rest") {
@@ -369,8 +375,8 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
         }
       }
       else if (sgm.k === "ori") layer(frame("o" + s, pace(s, x)), 1, oz(pace(s, x)));
-      else if (sgm.k === "clip") layer(frame(s, cpace(s, sg(x, 0.005, 0.98))), 1, s === "c" ? 0.74 : 1, s === "c");
-      else if (sgm.k === "rew") layer(frame(s, cpace(s, 1 - (0.5 * x + 0.5 * ss(x)))), 1, s === "c" ? 0.74 : 1, s === "c");
+      else if (sgm.k === "clip") layer(frame(s, cpace(s, sg(x, 0.005, 0.98))), 1, s === "c" ? CZ : 1, s === "c");
+      else if (sgm.k === "rew") layer(frame(s, cpace(s, 1 - (0.5 * x + 0.5 * ss(x)))), 1, s === "c" ? CZ : 1, s === "c");
       else if (sgm.k === "orr") layer(frame("o" + s, pace(s, 1 - x)), 1, oz(pace(s, 1 - x)));
       else if (sgm.k === "fly") {
         const u = eio(x);
@@ -387,7 +393,7 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
         const [dx, dy] = herm([[0, 0, 0, 0, -6], [14, -60, -60, -4, 4], [44, -200, VH / k, -4, 60]], x * 44);
         if (shadowOk) sprite(shadow, dx * k * 0.7, 0, 1 - ss(x / 0.25));
         sprite(planeOk ? plane : null, dx * k, dy * k);
-      } else layer(frame("m", 1), ss(x / 0.6), lerp(1.08, 1, eio(x)));
+      } else layer(frame("m", 1), ss(x / 0.55), lerp(1.08, 1, eio(x)));
 
       caps.forEach((e, i) => {
         const o = still ? (i === 0 ? 1 : 0) : capOp[i];
