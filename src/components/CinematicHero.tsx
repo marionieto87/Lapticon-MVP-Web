@@ -55,6 +55,9 @@ const OX = [0.0, 0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0001, -0.0007
 const CL = 0.195, CR = 0.883;
 // the Chocoramo clip is framed wider than the others, so it is drawn smaller to match them
 const CZ = 0.86;
+// the watch strap reaches the frame's right edge, where the feathered mask would fade its tip
+const RZ = 0.9;
+const ZOOM: Partial<Record<Seq, number>> = { c: CZ, r: RZ };
 // each fold clip glides as a plane, changes shape, then sits still: these tables (frame
 // position at 33 even steps of time, measured from how much each frame changes) play
 // the change itself at an even pace, so it never speeds up halfway through
@@ -364,8 +367,9 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
       flyTop = cv.getBoundingClientRect().top;
       const R = rect(), k = R.w / 1280;
       const s = SEQ[Math.min(sgm.i, 4)];
-      // Chocoramo: its clip is drawn at CZ, so its fold shrinks to that size as it closes
-      const oz = (v: number) => (s === "c" ? lerp(1, CZ, ss(v)) : 1);
+      // Chocoramo and the watch: their clips are drawn smaller, so their folds shrink to that size as they close
+      const cz = ZOOM[s] ?? 1;
+      const oz = (v: number) => lerp(1, cz, ss(v));
 
       if (still) layer(frame("m", 1));
       else if (sgm.k === "rest") {
@@ -375,8 +379,8 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
         }
       }
       else if (sgm.k === "ori") layer(frame("o" + s, pace(s, x)), 1, oz(pace(s, x)));
-      else if (sgm.k === "clip") layer(frame(s, cpace(s, sg(x, 0.005, 0.98))), 1, s === "c" ? CZ : 1, s === "c");
-      else if (sgm.k === "rew") layer(frame(s, cpace(s, 1 - (0.5 * x + 0.5 * ss(x)))), 1, s === "c" ? CZ : 1, s === "c");
+      else if (sgm.k === "clip") layer(frame(s, cpace(s, sg(x, 0.005, 0.98))), 1, cz, s === "c");
+      else if (sgm.k === "rew") layer(frame(s, cpace(s, 1 - (0.5 * x + 0.5 * ss(x)))), 1, cz, s === "c");
       else if (sgm.k === "orr") layer(frame("o" + s, pace(s, 1 - x)), 1, oz(pace(s, 1 - x)));
       else if (sgm.k === "fly") {
         const u = eio(x);
