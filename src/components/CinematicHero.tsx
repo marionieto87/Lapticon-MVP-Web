@@ -85,7 +85,7 @@ const pace = (s: Seq, x: number) => {
 // on phones each product gets its own fit: where its frames (fold included, at the zoom
 // they are drawn) reach across the 16:9 picture, so the widest moment of each one
 // (the open envelope, the watch strap, the open Chocoramo) stays on screen and centred
-const EXT: Record<Seq, [number, number]> = { m: [0.184, 0.778], d: [0.094, 0.903], a: [0.312, 0.741], c: [0.13, 0.82], r: [0.125, 0.906] };
+const EXT: Record<Seq, [number, number]> = { m: [0.184, 0.778], d: [0.094, 0.903], a: [0.312, 0.741], c: [0.1, 0.87], r: [0.125, 0.906] };
 
 // the story, in scroll units: the paper plane folds into each product, the product
 // plays, rewinds, folds back into the plane, and the plane spirals down to the next one
