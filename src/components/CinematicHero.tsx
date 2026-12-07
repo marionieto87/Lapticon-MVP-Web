@@ -359,9 +359,12 @@ export function CinematicHero({ t, sendHref, travelHref, ctaSend, ctaTravel }: {
         if (sgm.k === "fly") { const a = EXT[sq], b = EXT[SEQ[sgm.i + 1]], e = eio(x); ext = [lerp(a[0], b[0], e), lerp(a[1], b[1], e)]; }
         else ext = sgm.k === "exit" || sgm.k === "end" ? EXT.m : EXT[sq];
         const h = (mW() * 9) / 16;
-        // the feathered frame shows roughly its middle 80 %, and the dock needs ~96px at the bottom
-        mTop = Math.max(18, (H - 96 - (lastCh + h * 0.78)) / 2);
-        mImgY = mTop + lastCh + 6 - h * 0.06;
+        // the caption sits right under the header (no empty band above it); the picture takes the
+        // middle of the room left between the caption and the dock (~96px), a little nearer the text.
+        // The feathered frame shows roughly its middle 78 %.
+        mTop = 22;
+        const room = H - 96 - (mTop + lastCh), slack = Math.max(8, room - h * 0.78);
+        mImgY = mTop + lastCh + Math.min(slack * 0.42, 72) + Math.max(0, slack * 0.42 - 72) * 0.5 - h * 0.06;
       }
       cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.imageSmoothingQuality = "high";
       cx.fillStyle = "#F2F1EF"; cx.fillRect(0, 0, W, H);

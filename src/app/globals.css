@@ -505,8 +505,9 @@ section.has-story { padding-top: 0; }
 .fs.still .fs-cap { position: static; transform: none !important; opacity: 1 !important; visibility: visible !important; }
 @media (max-width: 760px) {
   .fs { height: 430vh; }
-  .fs-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 50svh; gap: 24px; align-items: stretch; align-content: center; }
-  .fs-fly { order: -1; padding-top: 30px; }
+  /* route on top, the step text in the room between it and the dock: no empty bands on tall phones */
+  .fs-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 4px; align-items: stretch; align-content: stretch; padding-bottom: 92px; }
+  .fs-fly { order: -1; padding-top: 34px; }
   .flight-story { height: 150px; }
   .flight-story .flight-plane { width: 112px; }
   .fs-cap h2 { font-size: 34px; }
@@ -984,3 +985,13 @@ section.has-story { padding-top: 0; }
 .closing-in .eyebrow { justify-content: center; }
 .closing-in p:not(.eyebrow) { margin-inline: auto; }
 .closing-in .closing-cta { justify-content: center; }
+
+/* phones: tighter closing band and footer, so the page doesn't end on empty space */
+@media (max-width: 760px) {
+  .closing { background: linear-gradient(to bottom, var(--bg) 0, var(--band) 72px); padding-top: 104px; padding-bottom: 64px; }
+  .closing-t { font-size: 2.1rem; }
+  .closing-cta { margin-top: 24px; }
+  footer { padding-block: 40px 32px; }
+  .foot-grid { gap: 24px 20px; padding-bottom: 24px; }
+  .foot-brand img { width: 84px; }
+}
