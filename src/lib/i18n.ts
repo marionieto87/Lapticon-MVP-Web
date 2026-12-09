@@ -1,6 +1,27 @@
 export type Lang = "es" | "en";
 
 const es = {
+  // waitlist (the app is not open yet)
+  wl_nav: "Regístrate aquí",
+  wl_eyebrow: "Muy pronto en iPhone y Android",
+  wl_title: "Regístrate y sé de los primeros en descargar la app",
+  wl_lead: "Una vez esté disponible, te enviaremos un correo notificándote para que la descargues de las tiendas autorizadas y podrás hacer tus primeras publicaciones gratis.",
+  wl_p1: "Te avisamos por correo el día del lanzamiento.",
+  wl_p2: "La descargas de App Store o Google Play.",
+  wl_p3: "Tus primeras publicaciones son gratis.",
+  wl_form_t: "Déjanos tus datos",
+  wl_name: "Nombre",
+  wl_email: "Correo electrónico",
+  wl_role: "¿Cómo usarás Lapticon?",
+  wl_role_send: "Para pedir o enviar algo",
+  wl_role_travel: "Para llevar encargos cuando viajo",
+  wl_role_both: "Para las dos cosas",
+  wl_btn: "Registrarme",
+  wl_privacy: "Solo usaremos tu correo para avisarte del lanzamiento.",
+  wl_ok_t: "¡Listo, ya estás en la lista!",
+  wl_ok: "Te escribiremos cuando la app esté disponible en las tiendas. Revisa también la carpeta de spam ese día.",
+  wl_err: "No pudimos guardar tu registro. Revisa el correo e inténtalo de nuevo.",
+  wl_back: "Volver al inicio",
   // shared
   brand: "Lapticon",
   nav_how: "Cómo funciona",
@@ -590,6 +611,27 @@ const es = {
 export type Dict = typeof es;
 
 const en: Dict = {
+  // waitlist (the app is not open yet)
+  wl_nav: "Sign up here",
+  wl_eyebrow: "Coming soon to iPhone and Android",
+  wl_title: "Sign up and be among the first to download the app",
+  wl_lead: "As soon as it's available, we'll email you so you can download it from the official app stores, and your first posts will be free.",
+  wl_p1: "We'll email you on launch day.",
+  wl_p2: "Download it from the App Store or Google Play.",
+  wl_p3: "Your first posts are free.",
+  wl_form_t: "Leave us your details",
+  wl_name: "Name",
+  wl_email: "Email",
+  wl_role: "How will you use Lapticon?",
+  wl_role_send: "To ask for or send something",
+  wl_role_travel: "To carry requests when I travel",
+  wl_role_both: "Both",
+  wl_btn: "Sign me up",
+  wl_privacy: "We'll only use your email to tell you about the launch.",
+  wl_ok_t: "Done, you're on the list!",
+  wl_ok: "We'll write to you when the app is in the stores. On that day, check your spam folder too.",
+  wl_err: "We couldn't save your sign-up. Check your email and try again.",
+  wl_back: "Back to home",
   brand: "Lapticon",
   nav_how: "How it works",
   nav_what: "What you can bring",

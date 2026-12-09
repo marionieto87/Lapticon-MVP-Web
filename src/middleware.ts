@@ -12,6 +12,16 @@ export async function middleware(request: NextRequest) {
   }
   if (request.nextUrl.pathname === "/") return NextResponse.next();
 
+  // The app is not open yet: log in, sign up and the app itself lead to the waitlist.
+  // (The pages stay in the code; remove this block to open them again.)
+  const p = request.nextUrl.pathname;
+  if (p.startsWith("/app") || ["/login", "/registro", "/recuperar", "/nueva-clave"].includes(p)) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/registrate";
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
+
   let response = NextResponse.next({ request });
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -39,5 +49,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/app/:path*", "/login", "/registro", "/nueva-clave", "/auth/:path*"],
+  matcher: ["/", "/app/:path*", "/login", "/registro", "/recuperar", "/nueva-clave", "/auth/:path*"],
 };

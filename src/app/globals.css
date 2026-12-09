@@ -995,3 +995,23 @@ section.has-story { padding-top: 0; }
   .foot-grid { gap: 24px 20px; padding-bottom: 24px; }
   .foot-brand img { width: 84px; }
 }
+
+/* waitlist page (/registrate): the app is not open yet */
+.wl { padding-block: clamp(32px, 6vw, 96px) clamp(48px, 7vw, 112px); }
+.wl-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 460px); gap: clamp(32px, 6vw, 96px); align-items: center; }
+.wl-t { font-size: clamp(2.1rem, 4.4vw, 3.6rem); line-height: 1.05; letter-spacing: -.02em; margin: 10px 0 0; text-wrap: balance; }
+.wl-lead { color: var(--muted); font-size: clamp(1.05rem, 1.3vw, 1.2rem); line-height: 1.55; margin: 18px 0 0; max-width: 34em; }
+.wl-steps { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 14px; }
+.wl-steps li { display: flex; align-items: center; gap: 14px; font-weight: 600; color: var(--ink); }
+.wl-steps b { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--tag); color: #fff; font: 800 0.95rem var(--display); }
+.wl-card { padding: clamp(22px, 3vw, 32px); border-radius: 20px; box-shadow: 0 24px 48px -32px rgba(5, 61, 87, .35); }
+.wl-card h2 { font-size: 1.4rem; margin: 0; }
+.wl-btn { width: 100%; justify-content: center; padding-block: 13px; font-size: 1.02rem; }
+.wl-ok { display: grid; gap: 14px; justify-items: start; }
+.wl-ok p { color: var(--muted); margin: 0; }
+.wl-check { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+@media (max-width: 860px) {
+  .wl { padding-block: 24px 56px; }
+  .wl-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .wl-steps { margin-top: 22px; gap: 10px; }
+}

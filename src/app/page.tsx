@@ -10,7 +10,8 @@ import { requireUser } from "@/lib/supabase/server";
 export default async function Landing() {
   const { t, lang } = await getDict();
   const { user } = await requireUser();
-  const start = user ? "/app" : "/registro";
+  // the app is not open yet: every call to action leads to the waitlist
+  const start = "/registrate";
 
   return (
     <>
@@ -18,8 +19,8 @@ export default async function Landing() {
       <main id="top">
         <CinematicHero
           t={t.cine}
-          sendHref={user ? "/app/encargos/nuevo" : start}
-          travelHref={user ? "/app/viajes/nuevo" : start}
+          sendHref={start}
+          travelHref={start}
           ctaSend={t.cine.cta_send}
           ctaTravel={t.cine.cta_travel}
         />
@@ -29,8 +30,8 @@ export default async function Landing() {
             from="BOG" to="YUL"
             eyebrow={t.how_ask_eyebrow} title={t.how_ask_t} lead={t.how_ask_lead}
             steps={[{ t: t.m_s1_t, d: t.m_s1_d }, { t: t.m_s2_t, d: t.m_s2_d }, { t: t.m_s3_t, d: t.m_s3_d }, { t: t.m_s4_t, d: t.m_s4_d }]}
-            cta={{ href: user ? "/app/encargos/nuevo" : start, label: t.cine.cta_send }}
-            alt={{ href: user ? "/app/viajes/nuevo" : start, label: t.cine.cta_travel_q }}
+            cta={{ href: start, label: t.cine.cta_send }}
+            alt={{ href: start, label: t.cine.cta_travel_q }}
           />
         </section>
 
@@ -39,8 +40,8 @@ export default async function Landing() {
             from="MIA" to="BOG" kit="buds"
             eyebrow={t.how_go_eyebrow} title={t.how_go_t} lead={t.how_go_lead}
             steps={[{ t: t.t1_t, d: t.t1_d }, { t: t.t2_t, d: t.t2_d }, { t: t.t3_t, d: t.t3_d }, { t: t.t4_t, d: t.t4_d }]}
-            cta={{ href: user ? "/app/viajes/nuevo" : start, label: t.cine.cta_travel }}
-            alt={{ href: user ? "/app/encargos/nuevo" : start, label: t.cine.cta_send_q }}
+            cta={{ href: start, label: t.cine.cta_travel }}
+            alt={{ href: start, label: t.cine.cta_send_q }}
           />
         </section>
 
@@ -158,8 +159,8 @@ export default async function Landing() {
               <h2 className="closing-t">{t.cine.hero_title}</h2>
               <p>{t.close_lead}</p>
               <div className="closing-cta">
-                <Link className="btn btn-main" href={user ? "/app/encargos/nuevo" : start}>{t.cine.cta_send}</Link>
-                <Link className="closing-link" href={user ? "/app/viajes/nuevo" : start}>{t.cine.cta_travel_q}</Link>
+                <Link className="btn btn-main" href={start}>{t.wl_nav}</Link>
+                <Link className="closing-link" href={start}>{t.cine.cta_travel_q}</Link>
               </div>
             </div>
           </div>

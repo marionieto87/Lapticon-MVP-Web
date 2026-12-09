@@ -2,7 +2,7 @@ import Link from "next/link";
 import { LangToggle } from "./LangToggle";
 import type { Dict, Lang } from "@/lib/i18n";
 
-/** I3: on /login the button offers to sign up, on /registro to log in. */
+/** The app is not open yet: login and sign-up are hidden; the header offers the waitlist. */
 export function SiteHeader({ t, lang, signedIn, landing = false, current }: { t: Dict; lang: Lang; signedIn: boolean; landing?: boolean; current?: "login" | "signup" }) {
   return (
     <header>
@@ -22,19 +22,8 @@ export function SiteHeader({ t, lang, signedIn, landing = false, current }: { t:
           <span style={{ marginLeft: "auto" }} />
         )}
         <LangToggle lang={lang} />
-        {signedIn ? (
-          <Link className="btn btn-main btn-sm" href="/app">{t.nav_app}</Link>
-        ) : current === "signup" ? (
-          <Link className="btn btn-main btn-sm" href="/login">{t.nav_login}</Link>
-        ) : current === "login" ? (
-          <Link className="btn btn-main btn-sm" href="/registro">{t.nav_signup}</Link>
-        ) : (
-          <>
-            <Link className="btn btn-ghost btn-sm hide-sm" href="/login">{t.nav_login}</Link>
-            <Link className="login-sm" href="/login">{t.nav_login_short}</Link>
-            <Link className="btn btn-main btn-sm" href="/registro">{t.nav_signup}</Link>
-          </>
-        )}
+        {/* the app is not open yet: one button to the waitlist instead of log in / sign up */}
+        <Link className="btn btn-main btn-sm" href="/registrate">{t.wl_nav}</Link>
       </div>
     </header>
   );
@@ -58,8 +47,7 @@ export function SiteFooter({ t }: { t: Dict }) {
           </div>
           <div>
             <h4>{t.foot_account}</h4>
-            <Link href="/login">{t.nav_login}</Link>
-            <Link href="/registro">{t.nav_signup}</Link>
+            <Link href="/registrate">{t.wl_nav}</Link>
           </div>
           <div>
             <h4>{t.foot_follow}</h4>
